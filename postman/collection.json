@@ -1,0 +1,156 @@
+{
+  "info": {
+    "_postman_id": "tp5-adam-sahli-projet-api",
+    "name": "TP5 — Projet / ProjetDetail / Equipe (Affectations)",
+    "description": "Collection alignée sur l’énoncé « Exercice noté — Services avancés » (cas 1 à 6).\n\n**Base URL** : `{{baseUrl}}` = context-path `/tp5` + port 8089.\n\n**Ordre conseillé** : exécuter d’abord **Créer une équipe** (sinon cas 3 → `Equipe introuvable`). Les scripts *Tests* sur « Créer une équipe » et « Cas 1 » mettent à jour `equipeId`, `projetId`, `projetDetailId` dans les variables de collection.\n\n**Cas 6** : n’a de sens qu’après le cas 3 avec les **mêmes** `equipeId` et `projetId`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8089/tp5"
+    },
+    {
+      "key": "projetId",
+      "value": "1"
+    },
+    {
+      "key": "projetDetailId",
+      "value": "1"
+    },
+    {
+      "key": "equipeId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Prérequis — Créer une équipe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  var j = pm.response.json();",
+              "  if (j && j.id != null) { pm.collectionVariables.set('equipeId', String(j.id)); }",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Équipe Alpha\",\n  \"domaine\": \"SIM\"\n}"
+        },
+        "url": "{{baseUrl}}/equipe/ajouter",
+        "description": "L’énoncé suppose une équipe déjà en base pour les cas 3 et 6. Cet endpoint la crée ; le script enregistre l’`id` dans la variable **equipeId**."
+      },
+      "response": []
+    },
+    {
+      "name": "Cas 1 — Ajouter Projet + ProjetDetail (affectation)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  var j = pm.response.json();",
+              "  if (j && j.id != null) pm.collectionVariables.set('projetId', String(j.id));",
+              "  if (j && j.projetDetail && j.projetDetail.id != null) {",
+              "    pm.collectionVariables.set('projetDetailId', String(j.projetDetail.id));",
+              "  }",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sujet\": \"Migration ERP\",\n  \"projetDetail\": {\n    \"description\": \"Analyse et conception\",\n    \"technologie\": \"Spring Boot\",\n    \"cout\": 10000,\n    \"dateDebut\": \"2026-04-01\"\n  }\n}"
+        },
+        "url": "{{baseUrl}}/projet/ajouter-projet-et-projet-detail",
+        "description": "Énoncé : créer en base un `Projet` et un `ProjetDetail` et les affecter (les deux n’existent pas encore).\n\nÉquivalent slide : `POST .../tp5/projet/ajouter-projet-et-projet-detail`"
+      },
+      "response": []
+    },
+    {
+      "name": "Cas 2 — Affecter ProjetDetail existant à Projet existant",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": "{{baseUrl}}/projet/affecter-projet-a-projet-details/{{projetId}}/{{projetDetailId}}",
+        "description": "Énoncé : `Projet` et `ProjetDetail` déjà en base ; lier le détail au projet.\n\nURL type : `.../affecter-projet-a-projet-details/1/1`"
+      },
+      "response": []
+    },
+    {
+      "name": "Cas 3 — Affecter Projet à Equipe",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": "{{baseUrl}}/projet/affecter-projet-equipe/{{equipeId}}/{{projetId}}",
+        "description": "Énoncé : `Projet` et `Equipe` déjà en base.\n\nURL type : `.../affecter-projet-equipe/1/1` (équipe, puis projet selon ce contrôleur)."
+      },
+      "response": []
+    },
+    {
+      "name": "Cas 4 — Ajouter Projet + affecter ProjetDetail déjà en base",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sujet\": \"Nouveau projet avec détail existant\"\n}"
+        },
+        "url": "{{baseUrl}}/projet/affecter-projet-equipe/{{projetDetailId}}",
+        "description": "Énoncé : nouveau `Projet` dans le body ; id du `ProjetDetail` existant dans le path.\n\n**Note** : même segment d’URL que le cas 3 dans le PDF ; ici c’est un **POST** avec un seul segment d’id pour éviter le conflit avec le PUT à deux ids."
+      },
+      "response": []
+    },
+    {
+      "name": "Cas 5 — Désaffecter ProjetDetail du Projet",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": "{{baseUrl}}/projet/desaffecter-projet-detail/{{projetId}}",
+        "description": "Énoncé : retirer le lien 1–1 entre le projet et son détail (le détail reste en base).\n\nURL type : `.../desaffecter-projet-detail/1`"
+      },
+      "response": []
+    },
+    {
+      "name": "Cas 6 — Désaffecter Projet de l’Equipe",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": "{{baseUrl}}/projet/desaffecter-projet-de-equipe/{{equipeId}}/{{projetId}}",
+        "description": "Énoncé : retirer l’affectation projet ↔ équipe.\n\nURL type : `.../desaffecter-projet-de-equipe/1/1`"
+      },
+      "response": []
+    }
+  ]
+}

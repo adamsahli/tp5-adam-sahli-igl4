@@ -172,4 +172,21 @@ class ProjetRestControllerIntegrationTest {
 
         assertThat(projetRepository.findById(p.getId()).orElseThrow().getEquipe()).isNull();
     }
+
+    @Test
+    void ajouterEquipe_viaRest() throws Exception {
+        Equipe body = new Equipe();
+        body.setNom("Alpha");
+        body.setDomaine(Domaine.ERPBI);
+
+        mockMvc.perform(
+                        post("/equipe/ajouter")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.nom").value("Alpha"));
+
+        assertThat(equipeRepository.count()).isEqualTo(1);
+    }
 }
