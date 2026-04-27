@@ -63,7 +63,7 @@ public class ProjetServiceImpl implements IProjetService {
                 .orElseThrow(() -> new EntityNotFoundException("Equipe introuvable: " + equipeId));
         Projet projet = projetRepository.findById(projetId)
                 .orElseThrow(() -> new EntityNotFoundException("Projet introuvable: " + projetId));
-        projet.setEquipe(equipe);
+        projet.getEquipes().add(equipe);
         projetRepository.save(projet);
     }
 
@@ -100,11 +100,10 @@ public class ProjetServiceImpl implements IProjetService {
     public void desaffecterProjetFromEquipe(Long equipeId, Long projetId) {
         Projet projet = projetRepository.findById(projetId)
                 .orElseThrow(() -> new EntityNotFoundException("Projet introuvable: " + projetId));
-        Equipe equipe = projet.getEquipe();
-        if (equipe == null || !equipe.getId().equals(equipeId)) {
+        boolean removed = projet.getEquipes().removeIf(equipe -> equipe.getId().equals(equipeId));
+        if (!removed) {
             throw new IllegalStateException("Ce projet n'est pas affecté à l'équipe " + equipeId);
         }
-        projet.setEquipe(null);
         projetRepository.save(projet);
     }
 

@@ -3,6 +3,9 @@ package tn.fst.tp5.adamsahli.entity;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "t_projet")
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
@@ -17,9 +20,13 @@ public class Projet {
     @OneToOne(mappedBy = "projet", cascade = { CascadeType.PERSIST, CascadeType.MERGE })
     private ProjetDetail projetDetail;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "equipe_id")
-    private Equipe equipe;
+    @ManyToMany
+    @JoinTable(
+            name = "t_projet_equipe",
+            joinColumns = @JoinColumn(name = "projet_id"),
+            inverseJoinColumns = @JoinColumn(name = "equipe_id")
+    )
+    private Set<Equipe> equipes = new HashSet<>();
 
     public Long getId() {
         return id;
@@ -51,11 +58,11 @@ public class Projet {
         }
     }
 
-    public Equipe getEquipe() {
-        return equipe;
+    public Set<Equipe> getEquipes() {
+        return equipes;
     }
 
-    public void setEquipe(Equipe equipe) {
-        this.equipe = equipe;
+    public void setEquipes(Set<Equipe> equipes) {
+        this.equipes = equipes;
     }
 }

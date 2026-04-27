@@ -3,8 +3,8 @@ package tn.fst.tp5.adamsahli.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "t_equipe")
@@ -19,9 +19,9 @@ public class Equipe {
     @Enumerated(EnumType.STRING)
     private Domaine domaine;
 
-    @OneToMany(mappedBy = "equipe")
+    @ManyToMany(mappedBy = "equipes")
     @JsonIgnore
-    private List<Projet> projets = new ArrayList<>();
+    private Set<Projet> projets = new HashSet<>();
 
     public Long getId() {
         return id;
@@ -47,11 +47,11 @@ public class Equipe {
         this.domaine = domaine;
     }
 
-    public List<Projet> getProjets() {
+    public Set<Projet> getProjets() {
         return projets;
     }
 
-    public void setProjets(List<Projet> projets) {
+    public void setProjets(Set<Projet> projets) {
         this.projets = projets;
     }
 }

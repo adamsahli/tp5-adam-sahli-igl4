@@ -98,16 +98,17 @@ class ProjetRestControllerIntegrationTest {
         e.setNom("Alpha");
         e.setDomaine(Domaine.SIM);
         e = equipeRepository.save(e);
+        Long equipeId = e.getId();
 
         Projet p = new Projet();
         p.setSujet("P");
         p = projetRepository.save(p);
 
-        mockMvc.perform(put("/projet/affecter-projet-equipe/{equipe-id}/{projet-id}", e.getId(), p.getId()))
+        mockMvc.perform(put("/projet/affecter-projet-equipe/{equipe-id}/{projet-id}", equipeId, p.getId()))
                 .andExpect(status().isOk());
 
-        assertThat(projetRepository.findById(p.getId()).orElseThrow().getEquipe().getId())
-                .isEqualTo(e.getId());
+        assertThat(projetRepository.findById(p.getId()).orElseThrow().getEquipes())
+                .anyMatch(eq -> eq.getId().equals(equipeId));
     }
 
     @Test
@@ -160,17 +161,19 @@ class ProjetRestControllerIntegrationTest {
         e.setNom("E");
         e.setDomaine(Domaine.NIDS);
         e = equipeRepository.save(e);
+        Long equipeId = e.getId();
 
         Projet p = new Projet();
         p.setSujet("P");
-        p.setEquipe(e);
+        p.getEquipes().add(e);
         p = projetRepository.save(p);
 
         mockMvc.perform(
-                        put("/projet/desaffecter-projet-de-equipe/{equipe-id}/{projet-id}", e.getId(), p.getId()))
+                        put("/projet/desaffecter-projet-de-equipe/{equipe-id}/{projet-id}", equipeId, p.getId()))
                 .andExpect(status().isOk());
 
-        assertThat(projetRepository.findById(p.getId()).orElseThrow().getEquipe()).isNull();
+        assertThat(projetRepository.findById(p.getId()).orElseThrow().getEquipes())
+                .noneMatch(eq -> eq.getId().equals(equipeId));
     }
 
     @Test
